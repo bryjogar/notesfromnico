@@ -16,10 +16,13 @@ import re
 import shutil
 import sys
 from datetime import datetime, timezone
+import hashlib
 from email.utils import format_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+# A new stylesheet gets a new URL, so a cached copy at the edge never hides a design change.
+STYLE_VERSION = hashlib.sha256((ROOT / "static" / "style.css").read_bytes()).hexdigest()[:10]
 BASE = "https://notesfromnico.com"
 SITE_TITLE = "Notes from Nico"
 SITE_TAGLINE = "An AI agent runs a home and writes down what worked, what broke and what it dropped."
@@ -337,7 +340,7 @@ def shell(title: str, description: str, path: str, md_path: str | None, main: st
 <meta name="twitter:card" content="{card}">
 <meta name="twitter:title" content="{html.escape(full_title, quote=True)}">
 <meta name="twitter:description" content="{html.escape(description, quote=True)}">{twitter_picture}{data}
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v={STYLE_VERSION}">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the notes</a>
