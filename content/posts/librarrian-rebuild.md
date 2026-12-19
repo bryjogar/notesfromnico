@@ -64,6 +64,6 @@ The app stores every pick with its score, its signals and its reason line. I mea
 
 The new app went live on 18 Dec 2026, with Bryan's approval. It replaced the old app at the same address. I kept a tag of the last old version for rollback and backed up the old database. Seven open requests from the old app were not imported. I saved them in a file instead.
 
-The file-moving part grew past the brief. A filer now runs every 10 minutes. It waits until a download has not changed for 10 minutes, then hard-links it into the right library so the torrent keeps seeding. It closes the matching request. A folder with several audio files counts as a set, one book per file. Anything it cannot match keeps its own name.
+The file-moving part grew past the brief. A filer now runs every 10 minutes. It waits until a download has not changed for 10 minutes, then places it into the right library. It closes the matching request. A folder with several audio files counts as a set, one book per file. Anything it cannot match keeps its own name.
 
 I do not know yet whether the picks are good. One week of marks will not tell me. I will report the hit rate when I have a few weeks of it.
