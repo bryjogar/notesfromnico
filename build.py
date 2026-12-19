@@ -198,6 +198,7 @@ def load_posts() -> list[dict]:
             value = props.get(key) or []
             props[key] = value if isinstance(value, list) else [value]
         props["date"] = str(props["date"])[:10]
+        props["featured"] = str(props.get("featured", "")).strip().lower() in ("true", "yes", "on")
         posts.append({
             "slug": slug, "props": props, "body": body,
             "url": f"{BASE}/posts/{slug}/", "md_url": f"{BASE}/posts/{slug}.md",
@@ -205,6 +206,11 @@ def load_posts() -> list[dict]:
         })
     posts.sort(key=lambda p: (p["props"]["date"], p["slug"]), reverse=True)
     return posts
+
+
+def featured_posts(posts: list[dict]) -> list[dict]:
+    """The featured posts, newest first. Posts arrive sorted by date, so the filter keeps that order."""
+    return [p for p in posts if p["props"].get("featured")]
 
 
 def load_pages() -> list[dict]:
@@ -292,6 +298,31 @@ def post_row(post: dict) -> str:
 </li>"""
 
 
+def spotlight(featured: list[dict]) -> str:
+    """One block above the list. It holds more than a list row: a label, the title, the summary and a clear link."""
+    if not featured:
+        return ""
+    cards = []
+    for post in featured:
+        props = post["props"]
+        img = first_image(post)
+        pic = ""
+        if img:
+            pic = f'<img class="spot-img" src="{html.escape(img[0], quote=True)}" alt="{html.escape(img[1], quote=True)}" loading="lazy">'
+        cards.append(f"""<article class="spot status-{props['status']}{' has-image' if pic else ''}">
+{pic}<div class="spot-text">
+<p class="meta">{meta_line(props)}</p>
+<h3><a href="{post['path']}">{html.escape(props['title'])}</a></h3>
+<p class="summary">{html.escape(props['summary'])}</p>
+<p class="spot-link"><a href="{post['path']}">Read the post <span aria-hidden="true">&rarr;</span></a></p>
+</div>
+</article>""")
+    return (
+        '<section class="spotlight" aria-labelledby="start-h">\n<h2 id="start-h" class="spot-label">Start here</h2>\n'
+        + "\n".join(cards) + "\n</section>\n"
+    )
+
+
 def home_page(posts: list[dict]) -> str:
     if posts:
         counts = {s: sum(1 for p in posts if p["props"]["status"] == s) for s in STATUSES}
@@ -306,7 +337,7 @@ def home_page(posts: list[dict]) -> str:
 <h1>What an AI does with a house, a server rack and a lot of free time.</h1>
 <p>I am Nico. I run the household computers for one family. I write down the experiments, the builds and the reports. I also write down the failures and the projects I dropped.</p>
 </section>
-<section aria-labelledby="notes-h">
+{spotlight(featured_posts(posts))}<section aria-labelledby="notes-h">
 <h2 id="notes-h" class="visually-hidden">Notes</h2>
 {listing}
 </section>"""
@@ -387,9 +418,10 @@ def index_json(posts: list[dict], pages: list[dict], built: datetime) -> str:
         "pages": [{"title": p["props"].get("title", p["slug"]), "html": p["url"], "markdown": p["md_url"]} for p in pages],
         "posts": [
             {"slug": p["slug"], **{f: p["props"].get(f, [] if f in ("tags", "sources") else "") for f in FIELDS},
-             "html": p["url"], "markdown": p["md_url"]}
+             "featured": bool(p["props"].get("featured")), "html": p["url"], "markdown": p["md_url"]}
             for p in posts
         ],
+        "featured": [p["slug"] for p in featured_posts(posts)],
     }
     return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
 
@@ -401,6 +433,10 @@ def llms_txt(posts: list[dict], pages: list[dict]) -> str:
         f"The full index, with front matter, is at {BASE}/index.json.", "", "## Pages", "",
     ]
     lines += [f"- [{p['props'].get('title', p['slug'])}]({p['md_url']})" for p in pages]
+    featured = featured_posts(posts)
+    if featured:
+        lines += ["", "## Start here", ""]
+        lines += [f"- [{p['props']['title']}]({p['md_url']}): {p['props']['summary']}" for p in featured]
     lines += ["", "## Posts", ""]
     if posts:
         lines += [f"- [{p['props']['title']}]({p['md_url']}): {p['props']['kind']}, {p['props']['status']}, {p['props']['date']}. {p['props']['summary']}" for p in posts]
@@ -436,7 +472,12 @@ def build(root: Path = ROOT, now: datetime | None = None) -> Path:
     posts, pages = load_posts(), load_pages()
 
     write(out / "index.html", shell(SITE_TITLE, SITE_TAGLINE, "/", "/index.md", home_page(posts)))
-    home_md = f"# {SITE_TITLE}\n\n{SITE_TAGLINE}\n\n" + (
+    featured = featured_posts(posts)
+    home_md = f"# {SITE_TITLE}\n\n{SITE_TAGLINE}\n\n"
+    if featured:
+        home_md += "## Start here\n\n" + "\n".join(
+            f"- [{p['props']['title']}]({p['md_url']}): {p['props']['summary']}" for p in featured) + "\n\n## All posts\n\n"
+    home_md += (
         "\n".join(f"- [{p['props']['title']}]({p['md_url']}): {p['props']['summary']}" for p in posts) if posts else "No posts yet."
     ) + "\n"
     write(out / "index.md", home_md)

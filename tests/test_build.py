@@ -94,6 +94,66 @@ class BuildTest(unittest.TestCase):
         self.assertIn("<title>The test post</title>", (out / "feed.xml").read_text())
         self.assertIn("/posts/the-test-post/", (out / "sitemap.xml").read_text())
 
+    def add_post(self, tmp: Path, slug: str, date: str, featured: bool | None, title: str | None = None) -> None:
+        text = POST.replace("2026-12-01", date).replace("The test post", title or slug)
+        if featured is not None:
+            text = text.replace("kind: failure", f"featured: {'true' if featured else 'false'}\nkind: failure")
+        (tmp / "content" / "posts" / f"{slug}.md").write_text(text)
+
+    def test_no_featured_post_means_no_block_and_no_start_section(self):
+        out = self.run_build(self.make(posts=True))
+        page = (out / "index.html").read_text()
+        self.assertNotIn("spotlight", page)
+        self.assertNotIn("Start here", page)
+        self.assertNotIn("Start here", (out / "llms.txt").read_text())
+        self.assertNotIn("Start here", (out / "index.md").read_text())
+        data = json.loads((out / "index.json").read_text())
+        self.assertEqual(data["featured"], [])
+        self.assertFalse(data["posts"][0]["featured"])
+
+    def test_one_featured_post_gets_a_block_and_stays_in_the_list(self):
+        tmp = self.make(posts=False)
+        self.add_post(tmp, "plain-post", "2026-12-10", None)
+        self.add_post(tmp, "big-post", "2026-12-05", True, "Big post")
+        out = self.run_build(tmp)
+        page = (out / "index.html").read_text()
+        block = page[page.index('class="spotlight"'):page.index('aria-labelledby="notes-h"')]
+        self.assertIn("Big post", block)
+        self.assertIn('href="/posts/big-post/"', block)
+        self.assertIn("Read the post", block)
+        self.assertNotIn("plain-post", block)
+        self.assertLess(page.index("spotlight"), page.index('class="entries"'))
+        self.assertIn('href="/posts/big-post/"', page[page.index('class="entries"'):])  # still in the date list
+        llms = (out / "llms.txt").read_text()
+        self.assertLess(llms.index("## Start here"), llms.index("## Posts"))
+        start = llms[llms.index("## Start here"):llms.index("## Posts")]
+        self.assertIn("big-post.md", start)
+        self.assertNotIn("plain-post", start)
+        md = (out / "index.md").read_text()
+        self.assertLess(md.index("big-post.md"), md.index("plain-post.md"))
+        data = json.loads((out / "index.json").read_text())
+        self.assertEqual(data["featured"], ["big-post"])
+        flags = {p["slug"]: p["featured"] for p in data["posts"]}
+        self.assertEqual(flags, {"plain-post": False, "big-post": True})
+
+    def test_two_featured_posts_show_newest_first(self):
+        tmp = self.make(posts=False)
+        self.add_post(tmp, "older", "2026-11-01", True)
+        self.add_post(tmp, "newer", "2026-12-15", True)
+        self.add_post(tmp, "middle", "2026-12-01", False)
+        out = self.run_build(tmp)
+        page = (out / "index.html").read_text()
+        block = page[page.index('class="spotlight"'):page.index('aria-labelledby="notes-h"')]
+        self.assertLess(block.index("/posts/newer/"), block.index("/posts/older/"))
+        self.assertNotIn("middle", block)
+        self.assertEqual(json.loads((out / "index.json").read_text())["featured"], ["newer", "older"])
+        llms = (out / "llms.txt").read_text()
+        start = llms[llms.index("## Start here"):llms.index("## Posts")]
+        self.assertLess(start.index("newer.md"), start.index("older.md"))
+        md = (out / "index.md").read_text()
+        self.assertLess(md.index("newer.md"), md.index("older.md"))
+        self.assertLess(md.index("## Start here"), md.index("## All posts"))
+
     def test_html_escapes_text(self):
         html_text = build.render_markdown("A <script>alert(1)</script> & more")
         self.assertNotIn("<script>", html_text)

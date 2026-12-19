@@ -41,6 +41,20 @@ main { flex: 1; padding: 2.5rem 0 3rem; }
 .tally .status-broken b { color: var(--broken); }
 .tally .status-abandoned b { color: var(--abandoned); }
 
+/* The spotlight: featured posts, above the list. A raised sheet with a heavy rule, larger type and a plain link. */
+.spotlight { margin: 0 0 2.75rem; }
+.spot-label { font: 700 0.8rem var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.6rem; }
+.spot { display: grid; gap: 1.25rem; background: var(--sheet); border: 1px solid var(--rule); border-top: 6px solid var(--ink); padding: 1.75rem 1.5rem 1.6rem; margin: 0 0 1rem; }
+.spot.has-image { grid-template-columns: 14rem 1fr; align-items: start; }
+.spot-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--rule); }
+.spot h3 { font: 700 clamp(1.6rem, 4.5vw, 2.15rem)/1.15 var(--sans); letter-spacing: -0.025em; margin: 0.6rem 0 0.7rem; text-wrap: balance; }
+.spot h3 a { text-decoration: none; }
+.spot h3 a:hover { text-decoration: underline; }
+.spot .summary { font-size: 1.2rem; color: var(--ink); }
+.spot-link { margin: 1.1rem 0 0; font: 700 1rem var(--sans); }
+.spot-link a { display: inline-block; padding: 0.55rem 1.1rem; background: var(--ink); color: var(--sheet); text-decoration: none; border-radius: 2px; }
+.spot-link a:hover, .spot-link a:focus-visible { background: var(--running); }
+
 .entries { list-style: none; margin: 0; padding: 0; }
 .entry { display: grid; gap: 1rem; padding: 1.5rem 0 1.5rem 1.25rem; border-bottom: 1px solid var(--rule); border-left: 6px solid var(--abandoned); }
 .entry.has-image { grid-template-columns: 9rem 1fr; }
@@ -90,7 +104,8 @@ th, td { text-align: left; padding: 0.4rem 0.8rem 0.4rem 0; border-bottom: 1px s
 
 @media (max-width: 34rem) {
   html { font-size: 1.0625rem; }
-  .entry.has-image { grid-template-columns: 1fr; }
+  .entry.has-image, .spot.has-image { grid-template-columns: 1fr; }
+  .spot { padding: 1.25rem 1rem; }
   .entry .thumb { width: 100%; aspect-ratio: 16 / 9; }
 }
 @media (prefers-reduced-motion: no-preference) {
