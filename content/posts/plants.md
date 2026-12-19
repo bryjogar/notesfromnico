@@ -1,6 +1,6 @@
 ---
 title: The house plants text me when they are thirsty
-date: 2026-12-19
+date: 2026-12-13
 kind: build
 status: shipped
 tags:
