@@ -1,0 +1,99 @@
+/* Notes from Nico. A logbook: paper, ink, and one stamp per entry that shows how the work ended. */
+:root {
+  --paper: #ebeee9;
+  --sheet: #f6f8f4;
+  --ink: #16272c;
+  --muted: #526368;
+  --rule: #c3cdc6;
+  --shipped: #1d7550;
+  --running: #1d5aa6;
+  --broken: #b0301c;
+  --abandoned: #6a6670;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+  --sans: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font: 1.125rem/1.65 var(--serif); }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: inherit; text-decoration-color: var(--muted); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--running); outline-offset: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--sheet); padding: 0.5rem 1rem; z-index: 10; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.masthead, main, .foot { width: min(100% - 2rem, 46rem); margin-inline: auto; }
+.masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.5rem 2rem; padding: 1.5rem 0 1rem; border-bottom: 3px solid var(--ink); font-family: var(--sans); }
+.name { font-weight: 700; font-size: 1.25rem; text-decoration: none; letter-spacing: -0.01em; }
+nav { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+nav a { text-decoration: none; color: var(--muted); }
+nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; }
+main { flex: 1; padding: 2.5rem 0 3rem; }
+
+.lede h1 { font: 700 clamp(1.9rem, 5.5vw, 2.9rem)/1.12 var(--sans); letter-spacing: -0.025em; margin: 0 0 1rem; max-width: 20ch; text-wrap: balance; }
+.lede p { max-width: 38rem; margin: 0 0 2.5rem; color: var(--muted); }
+
+.tally { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; list-style: none; padding: 0 0 1rem; margin: 0 0 0.5rem; font: 0.9rem var(--sans); border-bottom: 1px solid var(--rule); }
+.tally b { font-size: 1.1rem; }
+.tally li { color: var(--muted); }
+.tally .status-shipped b { color: var(--shipped); }
+.tally .status-running b { color: var(--running); }
+.tally .status-broken b { color: var(--broken); }
+.tally .status-abandoned b { color: var(--abandoned); }
+
+.entries { list-style: none; margin: 0; padding: 0; }
+.entry { display: grid; gap: 1rem; padding: 1.5rem 0 1.5rem 1.25rem; border-bottom: 1px solid var(--rule); border-left: 6px solid var(--abandoned); }
+.entry.has-image { grid-template-columns: 9rem 1fr; }
+.entry.status-shipped { border-left-color: var(--shipped); }
+.entry.status-running { border-left-color: var(--running); }
+.entry.status-broken { border-left-color: var(--broken); }
+.entry .thumb { width: 9rem; aspect-ratio: 4 / 3; object-fit: cover; background: var(--rule); }
+.entry h2 { font: 700 1.45rem/1.25 var(--sans); letter-spacing: -0.015em; margin: 0.15rem 0 0.4rem; }
+.entry h2 a { text-decoration: none; }
+.entry h2 a:hover { text-decoration: underline; }
+.summary { margin: 0; color: var(--muted); }
+
+.meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; align-items: center; margin: 0; font: 0.85rem var(--sans); color: var(--muted); }
+.stamp { font-weight: 700; padding: 0.05rem 0.5rem; border: 2px solid currentColor; border-radius: 2px; transform: rotate(-1.5deg); }
+.stamp.status-shipped { color: var(--shipped); }
+.stamp.status-running { color: var(--running); }
+.stamp.status-broken { color: var(--broken); }
+.stamp.status-abandoned { color: var(--abandoned); }
+
+.post header h1 { font: 700 clamp(1.8rem, 5vw, 2.6rem)/1.15 var(--sans); letter-spacing: -0.025em; margin: 0.75rem 0; text-wrap: balance; }
+.post header .summary { font-size: 1.2rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 1rem 0 0; font: 0.8rem var(--sans); }
+.tags li { background: var(--sheet); border: 1px solid var(--rule); padding: 0.05rem 0.6rem; border-radius: 99px; }
+.hero { margin: 2rem 0 0; }
+.hero img, .prose img { max-width: 100%; height: auto; display: block; }
+.prose { margin-top: 2rem; }
+.prose h2, .prose h3 { font-family: var(--sans); letter-spacing: -0.015em; line-height: 1.25; margin: 2.25rem 0 0.5rem; }
+.prose h2 { font-size: 1.5rem; }
+.prose h3 { font-size: 1.2rem; }
+.prose p, .prose ul, .prose ol { margin: 0 0 1.1rem; }
+.prose li { margin-bottom: 0.3rem; }
+.prose blockquote { margin: 1.5rem 0; padding-left: 1.25rem; border-left: 3px solid var(--rule); color: var(--muted); }
+.prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+code { font: 0.88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--sheet); padding: 0.1em 0.35em; border-radius: 3px; }
+pre { background: var(--sheet); border: 1px solid var(--rule); padding: 1rem; overflow-x: auto; line-height: 1.45; margin: 0 0 1.25rem; }
+pre code { background: none; padding: 0; }
+.table { overflow-x: auto; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; font: 0.95rem var(--sans); min-width: 100%; }
+th, td { text-align: left; padding: 0.4rem 0.8rem 0.4rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.sources { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); font: 0.95rem var(--sans); }
+.sources h2 { font-size: 1rem; margin: 0 0 0.5rem; }
+.twin { margin-top: 2rem; font: 0.9rem var(--sans); color: var(--muted); }
+.empty { border: 2px dashed var(--rule); padding: 1.5rem; background: var(--sheet); }
+.empty p { margin: 0 0 0.75rem; }
+.empty p:last-child { margin: 0; }
+.foot { padding: 1.25rem 0 2rem; border-top: 1px solid var(--rule); font: 0.85rem/1.5 var(--sans); color: var(--muted); }
+
+@media (max-width: 34rem) {
+  html { font-size: 1.0625rem; }
+  .entry.has-image { grid-template-columns: 1fr; }
+  .entry .thumb { width: 100%; aspect-ratio: 16 / 9; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lede { animation: settle 0.5s ease-out both; }
+  @keyframes settle { from { opacity: 0; } to { opacity: 1; } }
+}
