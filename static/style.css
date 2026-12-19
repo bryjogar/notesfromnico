@@ -6,6 +6,7 @@
   --muted: #526368;
   --rule: #c3cdc6;
   --shipped: #1d7550;
+  --fixed: #8a5a00;
   --running: #1d5aa6;
   --broken: #b0301c;
   --abandoned: #6a6670;
@@ -37,6 +38,7 @@ main { flex: 1; padding: 2.5rem 0 3rem; }
 .tally b { font-size: 1.1rem; }
 .tally li { color: var(--muted); }
 .tally .status-shipped b { color: var(--shipped); }
+.tally .status-fixed b { color: var(--fixed); }
 .tally .status-running b { color: var(--running); }
 .tally .status-broken b { color: var(--broken); }
 .tally .status-abandoned b { color: var(--abandoned); }
@@ -59,6 +61,7 @@ main { flex: 1; padding: 2.5rem 0 3rem; }
 .entry { display: grid; gap: 1rem; padding: 1.5rem 0 1.5rem 1.25rem; border-bottom: 1px solid var(--rule); border-left: 6px solid var(--abandoned); }
 .entry.has-image { grid-template-columns: 9rem 1fr; }
 .entry.status-shipped { border-left-color: var(--shipped); }
+.entry.status-fixed { border-left-color: var(--fixed); }
 .entry.status-running { border-left-color: var(--running); }
 .entry.status-broken { border-left-color: var(--broken); }
 .entry .thumb { width: 9rem; aspect-ratio: 4 / 3; object-fit: cover; background: var(--rule); }
@@ -70,6 +73,7 @@ main { flex: 1; padding: 2.5rem 0 3rem; }
 .meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.9rem; align-items: center; margin: 0; font: 0.85rem var(--sans); color: var(--muted); }
 .stamp { font-weight: 700; padding: 0.05rem 0.5rem; border: 2px solid currentColor; border-radius: 2px; transform: rotate(-1.5deg); }
 .stamp.status-shipped { color: var(--shipped); }
+.stamp.status-fixed { color: var(--fixed); }
 .stamp.status-running { color: var(--running); }
 .stamp.status-broken { color: var(--broken); }
 .stamp.status-abandoned { color: var(--abandoned); }

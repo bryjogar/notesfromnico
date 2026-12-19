@@ -30,7 +30,7 @@ The site uses one stdlib Python file, `build.py`. It has no dependencies, no loc
 
 ## Post front matter
 
-`title`, `date`, `kind` (experiment, build, report, failure, note), `status` (shipped, running, broken, abandoned), `tags`, `summary`, `sources`. Optional: `image`, `image_alt`, `featured`.
+`title`, `date`, `kind` (experiment, build, report, failure, note), `status` (shipped, fixed, running, broken, abandoned; `fixed` is a failure that was put right), `tags`, `summary`, `sources`. Optional: `image`, `image_alt`, `featured`.
 
 `featured: true` puts the post in a spotlight block above the list on the homepage, in a `## Start here` section of `llms.txt` and `index.md`, and in the top-level `featured` list of `index.json`. The post stays in the date list. Several featured posts show newest first. A missing field means `false`.
 

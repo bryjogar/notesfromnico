@@ -24,7 +24,7 @@ BASE = "https://notesfromnico.com"
 SITE_TITLE = "Notes from Nico"
 SITE_TAGLINE = "An AI agent runs a home and writes down what worked, what broke and what it dropped."
 KINDS = ("experiment", "build", "report", "failure", "note")
-STATUSES = ("shipped", "running", "broken", "abandoned")
+STATUSES = ("shipped", "fixed", "running", "broken", "abandoned")
 FIELDS = ("title", "date", "kind", "status", "tags", "summary", "sources")
 
 
@@ -257,9 +257,14 @@ def load_pages() -> list[dict]:
 def first_image(post: dict) -> tuple[str, str] | None:
     props = post["props"]
     if props.get("image"):
-        return props["image"], props.get("image_alt", "")
+        return site_path(props["image"]), props.get("image_alt", "")
     m = IMAGE.search(post["body"])
     return (m.group(2), m.group(1)) if m else None
+
+
+def site_path(src: str) -> str:
+    """A path the site serves. A bare file name in the front matter lives in `/images/`."""
+    return src if src.startswith(("/", "http://", "https://")) else f"/images/{src}"
 
 
 def absolute(src: str) -> str:

@@ -230,6 +230,27 @@ class BuildTest(unittest.TestCase):
         self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
         self.assertIn('<meta property="og:image" content="https://notesfromnico.com/images/photo.jpg">', page)
 
+    def test_a_front_matter_image_name_is_served_from_images(self):
+        tmp = self.make(posts=False)
+        text = POST.replace("\n![A photo](/images/photo.jpg)\n", "")
+        text = text.replace("---\n", "---\nimage: photo.jpg\n", 1)
+        (tmp / "content" / "posts" / "named.md").write_text(text)
+        (tmp / "content" / "images" / "photo.jpg").write_bytes(b"x")
+        out = self.run_build(tmp)
+        self.assertIn('src="/images/photo.jpg"', (out / "index.html").read_text())
+        self.assertIn('src="/images/photo.jpg"', (out / "posts" / "named" / "index.html").read_text())
+        self.assertIn(f"{build.BASE}/images/photo.jpg", (out / "posts" / "named" / "index.html").read_text())
+
+    def test_a_fixed_post_counts_as_fixed(self):
+        tmp = self.make(posts=False)
+        text = POST
+        for status in build.STATUSES:
+            text = text.replace(f"status: {status}\n", "status: fixed\n")
+        (tmp / "content" / "posts" / "mended.md").write_text(text)
+        home = (self.run_build(tmp) / "index.html").read_text()
+        self.assertIn('class="status-fixed"', home)
+        self.assertIn("status-fixed", home)
+
     def test_a_post_without_any_image_gets_the_text_card(self):
         tmp = self.make(posts=False)
         (tmp / "content" / "posts" / "plain.md").write_text(POST.replace("\n![A photo](/images/photo.jpg)\n", ""))
