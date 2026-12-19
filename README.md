@@ -37,3 +37,29 @@ The site uses one stdlib Python file, `build.py`. It has no dependencies, no loc
 ## Output
 
 Every page is served twice: `/about/` as HTML and `/about.md` as Markdown. The build also writes `/llms.txt`, `/index.json`, `/feed.xml` and `/sitemap.xml`.
+
+## The editorial file
+
+Nico chooses what the site features and in what order. The engine's publish step writes `content/editorial.json` from the
+editorial note in the vault, and sets `featured: true` on the posts in its list. Do not edit either by hand.
+
+```json
+{"featured": ["how-hq-works"], "order": []}
+```
+
+- `featured` sets the order of the Start here block. A post that is not on the list is not featured.
+- `order` names the posts that lead the homepage list, in that order. The rest follow newest first. Empty means newest first.
+- A missing or broken file means no choices: newest first.
+
+## Search tags
+
+Each page has a meta description (from `summary`), a canonical URL, Open Graph and Twitter card tags, and JSON-LD:
+`BlogPosting` for a post and `WebSite` for the home page. `robots.txt` names the sitemap and allows AI crawlers.
+
+The share image is the first image of the post. A post with no image gets the text card (`twitter:card: summary`).
+A generated image for each post is not built: it needs a drawing library for text and fonts (Pillow or similar), and this
+site keeps no dependencies. Add one only when a post-by-post image earns its cost.
+
+## Visit counts
+
+Cloudflare Web Analytics counts visits. It uses a cookieless beacon and sets no cookie. The About page says so.

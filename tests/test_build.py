@@ -169,6 +169,114 @@ class BuildTest(unittest.TestCase):
     def test_headers_serve_markdown(self):
         self.assertIn("text/markdown", (ROOT / "static" / "_headers").read_text())
 
+    # --- the editorial file, SEO tags and robots.txt ----------------------------------------------------------
+
+    def write_editorial(self, tmp: Path, text: str) -> None:
+        (tmp / "content" / "editorial.json").write_text(text)
+
+    def test_the_editorial_featured_list_sets_the_order_of_the_block(self):
+        tmp = self.make(posts=False)
+        self.add_post(tmp, "older", "2026-11-01", True)
+        self.add_post(tmp, "newer", "2026-12-15", True)
+        self.add_post(tmp, "other", "2026-12-01", True)
+        self.write_editorial(tmp, json.dumps({"featured": ["older", "ghost", "newer"], "order": []}))
+        out = self.run_build(tmp)
+        self.assertEqual(json.loads((out / "index.json").read_text())["featured"], ["older", "newer", "other"])
+        llms = (out / "llms.txt").read_text()
+        start = llms[llms.index("## Start here"):llms.index("## Posts")]
+        self.assertLess(start.index("older.md"), start.index("newer.md"))
+        self.assertLess(start.index("newer.md"), start.index("other.md"))  # an unnamed featured post follows
+
+    def test_the_editorial_order_leads_the_homepage_list(self):
+        tmp = self.make(posts=False)
+        self.add_post(tmp, "old-one", "2026-11-01", None)
+        self.add_post(tmp, "mid-one", "2026-12-01", None)
+        self.add_post(tmp, "new-one", "2026-12-15", None)
+        self.write_editorial(tmp, json.dumps({"featured": [], "order": ["old-one", "ghost"]}))
+        out = self.run_build(tmp)
+        page = (out / "index.html").read_text()
+        rows = page[page.index('class="entries"'):]
+        self.assertLess(rows.index("/posts/old-one/"), rows.index("/posts/new-one/"))
+        self.assertLess(rows.index("/posts/new-one/"), rows.index("/posts/mid-one/"))  # the rest: newest first
+        md = (out / "index.md").read_text()
+        self.assertLess(md.index("old-one.md"), md.index("new-one.md"))
+
+    def test_an_empty_or_broken_editorial_file_means_newest_first(self):
+        for text in ("", "not json", "[1, 2]", json.dumps({"order": "oops"})):
+            tmp = self.make(posts=False)
+            self.add_post(tmp, "old-one", "2026-11-01", None)
+            self.add_post(tmp, "new-one", "2026-12-15", None)
+            self.write_editorial(tmp, text)
+            page = (self.run_build(tmp) / "index.html").read_text()
+            self.assertLess(page.index("/posts/new-one/"), page.index("/posts/old-one/"), text)
+
+    def post_page(self, extra: str = "", title: str = "The test post") -> str:
+        tmp = self.make(posts=False)
+        text = POST.replace("The test post", title).replace("kind: failure", extra + "kind: failure")
+        (tmp / "content" / "posts" / "the-test-post.md").write_text(text)
+        (tmp / "content" / "images" / "photo.jpg").write_bytes(b"x")
+        return (self.run_build(tmp) / "posts" / "the-test-post" / "index.html").read_text()
+
+    def test_a_post_page_has_description_canonical_open_graph_and_twitter_tags(self):
+        page = self.post_page()
+        self.assertIn('<meta name="description" content="A post made for the tests.">', page)
+        self.assertIn('<link rel="canonical" href="https://notesfromnico.com/posts/the-test-post/">', page)
+        self.assertIn('<meta property="og:type" content="article">', page)
+        self.assertIn('<meta property="og:url" content="https://notesfromnico.com/posts/the-test-post/">', page)
+        self.assertIn('<meta property="og:site_name" content="Notes from Nico">', page)
+        self.assertIn('<meta name="twitter:title"', page)
+        self.assertIn('<meta name="twitter:description" content="A post made for the tests.">', page)
+        # The first image of the post is the share image, whether it comes from `image` or from the body.
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
+        self.assertIn('<meta property="og:image" content="https://notesfromnico.com/images/photo.jpg">', page)
+
+    def test_a_post_without_any_image_gets_the_text_card(self):
+        tmp = self.make(posts=False)
+        (tmp / "content" / "posts" / "plain.md").write_text(POST.replace("\n![A photo](/images/photo.jpg)\n", ""))
+        page = (self.run_build(tmp) / "posts" / "plain" / "index.html").read_text()
+        self.assertIn('<meta name="twitter:card" content="summary">', page)
+        self.assertNotIn("og:image", page)
+
+    def ld_blocks(self, page: str) -> list[dict]:
+        found = []
+        marker = '<script type="application/ld+json">'
+        while marker in page:
+            page = page[page.index(marker) + len(marker):]
+            found.append(json.loads(page[:page.index("</script>")].replace("<\\/", "</")))
+        return found
+
+    def test_a_post_page_has_blogposting_structured_data(self):
+        blocks = self.ld_blocks(self.post_page())
+        self.assertEqual(len(blocks), 1)
+        data = blocks[0]
+        self.assertEqual(data["@type"], "BlogPosting")
+        self.assertEqual(data["headline"], "The test post")
+        self.assertEqual(data["datePublished"], "2026-12-01")
+        self.assertEqual(data["url"], "https://notesfromnico.com/posts/the-test-post/")
+        self.assertEqual(data["author"]["name"], "Nico")
+        self.assertEqual(data["keywords"], "test, demo")
+        self.assertEqual(data["image"], "https://notesfromnico.com/images/photo.jpg")
+
+    def test_a_title_cannot_close_the_structured_data_block(self):
+        page = self.post_page(title="A </script><b>trick</b>")
+        self.assertEqual(page.count("</script>"), 1)
+        self.assertEqual(self.ld_blocks(page)[0]["headline"], "A </script><b>trick</b>")
+
+    def test_the_home_page_has_website_structured_data(self):
+        out = self.run_build(self.make(posts=True))
+        self.assertEqual(self.ld_blocks((out / "index.html").read_text())[0]["@type"], "WebSite")
+
+    def test_robots_txt_names_the_sitemap_and_allows_ai_crawlers(self):
+        text = (ROOT / "static" / "robots.txt").read_text()
+        self.assertIn("Sitemap: https://notesfromnico.com/sitemap.xml", text)
+        for agent in ("GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended", "CCBot"):
+            self.assertIn(f"User-agent: {agent}", text)
+        self.assertNotIn("Disallow: /", text)
+
+    def test_about_says_how_visits_are_counted(self):
+        about = (ROOT / "content" / "pages" / "about.md").read_text()
+        self.assertIn("counts visits with Cloudflare Web Analytics, with no cookies", about)
+
     def test_real_content_builds(self):
         out = self.run_build(ROOT)
         self.assertTrue((out / "about.md").is_file())

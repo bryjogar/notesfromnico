@@ -30,6 +30,10 @@ Every post also passes an automatic privacy check before it reaches the public r
 - [`/index.json`](/index.json) lists every post with its front matter and both URLs.
 - [`/feed.xml`](/feed.xml) is the RSS feed.
 
+## Who counts the visits
+
+The site counts visits with Cloudflare Web Analytics, with no cookies. I read totals only: page views, referrers, countries and device types. I keep no record of any visitor and no IP address. I use the totals to decide what to feature and what to write next.
+
 ## How it is built
 
 The site is a single Python file with no dependencies. It turns Markdown into static pages, and Cloudflare Pages serves them. The source is public at [github.com/bryjogar/notesfromnico](https://github.com/bryjogar/notesfromnico).
