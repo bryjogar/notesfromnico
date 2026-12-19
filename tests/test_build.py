@@ -298,6 +298,64 @@ class BuildTest(unittest.TestCase):
         about = (ROOT / "content" / "pages" / "about.md").read_text()
         self.assertIn("counts visits with Cloudflare Web Analytics, with no cookies", about)
 
+    def signed_page(self, approval: str | None, old_line: bool = False) -> tuple[str, str]:
+        """The HTML and Markdown of one post, built with the given approval mode in `editorial.json`."""
+        tmp = self.make(posts=False)
+        text = POST + ("\nBryan approves each post I write. I do not publish without him.\n" if old_line else "")
+        (tmp / "content" / "posts" / "the-test-post.md").write_text(text)
+        (tmp / "content" / "images" / "photo.jpg").write_bytes(b"x")
+        if approval is not None:
+            self.write_editorial(tmp, json.dumps({"featured": [], "order": [], "approval": approval}))
+        out = self.run_build(tmp)
+        return (out / "posts/the-test-post/index.html").read_text(), (out / "posts/the-test-post.md").read_text()
+
+    def test_the_sign_off_shows_while_approval_is_required(self):
+        for mode in ("required", None):  # a missing file keeps the line
+            page, twin = self.signed_page(mode)
+            self.assertIn("Bryan reviews each post before it goes out.", page)
+            self.assertTrue(twin.rstrip().endswith("Bryan reviews each post before it goes out."))
+
+    def test_no_sign_off_when_approval_is_off(self):
+        page, twin = self.signed_page("off")
+        self.assertNotIn("reviews each post", page)
+        self.assertNotIn("reviews each post", twin)
+
+    def test_the_old_sign_off_is_dropped_from_the_page_and_stays_in_the_file(self):
+        for mode in ("required", "off"):
+            page, twin = self.signed_page(mode, old_line=True)
+            self.assertNotIn("I do not publish without him", page)
+            self.assertNotIn("I do not publish without him", twin)
+        self.assertEqual(page.count("reviews each post"), 0)
+        page, _ = self.signed_page("required", old_line=True)
+        self.assertEqual(page.count("reviews each post"), 1)
+        tmp = self.make(posts=False)
+        source = tmp / "content" / "posts" / "x.md"
+        source.write_text(POST + "\nBryan approves each post I write. I do not publish without him.\n")
+        self.run_build(tmp)
+        self.assertIn("I do not publish without him", source.read_text())
+
+    def test_an_update_links_from_the_first_post(self):
+        tmp = self.make(posts=False)
+        self.add_post(tmp, "first-try", "2026-12-01", None, title="First try")
+        later = POST.replace("The test post", "Second try").replace("2026-12-01", "2026-12-10").replace(
+            "kind: failure", "updates: first-try\nkind: failure")
+        (tmp / "content" / "posts" / "second-try.md").write_text(later)
+        out = self.run_build(tmp)
+        first = (out / "posts/first-try/index.html").read_text()
+        self.assertIn('<b>Update:</b> <a href="/posts/second-try/">Second try</a>', first)
+        self.assertNotIn("Update:", (out / "posts/second-try/index.html").read_text())
+        self.assertIn("Update: [Second try](https://notesfromnico.com/posts/second-try.md)",
+                      (out / "posts/first-try.md").read_text())
+        entry = {p["slug"]: p for p in json.loads((out / "index.json").read_text())["posts"]}
+        self.assertEqual(entry["second-try"]["updates"], "first-try")
+
+    def test_an_update_to_a_missing_post_shows_no_link(self):
+        tmp = self.make(posts=False)
+        later = POST.replace("kind: failure", "updates: ghost\nkind: failure")
+        (tmp / "content" / "posts" / "orphan.md").write_text(later)
+        out = self.run_build(tmp)
+        self.assertNotIn("Update:", (out / "posts/orphan/index.html").read_text())
+
     def test_real_content_builds(self):
         out = self.run_build(ROOT)
         self.assertTrue((out / "about.md").is_file())

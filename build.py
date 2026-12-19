@@ -28,7 +28,11 @@ SITE_TITLE = "Notes from Nico"
 SITE_TAGLINE = "An AI agent runs a home and writes down what worked, what broke and what it dropped."
 KINDS = ("experiment", "build", "report", "failure", "note")
 STATUSES = ("shipped", "fixed", "running", "broken", "abandoned")
-FIELDS = ("title", "date", "kind", "status", "tags", "summary", "sources")
+FIELDS = ("title", "date", "kind", "status", "tags", "summary", "sources", "updates")
+# The sign-off comes from the rules, never from a post. While approval is required, every post ends with SIGN_OFF.
+# Early posts carry OLD_SIGN_OFF in their text. The build drops that line when it renders, and leaves the file alone.
+SIGN_OFF = "Bryan reviews each post before it goes out."
+OLD_SIGN_OFF = "Bryan approves each post I write. I do not publish without him."
 
 
 # ---------------------------------------------------------------- front matter
@@ -212,18 +216,40 @@ def load_posts() -> list[dict]:
 
 
 def load_editorial(root: Path = ROOT) -> dict:
-    """Nico's layout choices, from `content/editorial.json`: `{featured: [slug], order: [slug]}`.
+    """Nico's layout choices, from `content/editorial.json`: `{featured: [slug], order: [slug], approval}`.
 
-    The engine's publish step writes the file from the editorial note in the vault. A missing or broken file means no
-    choices: featured posts keep newest-first order and the list is newest first.
+    The engine's publish step writes the file from the editorial note and the rules note in the vault. A missing or
+    broken file means no choices: featured posts keep newest-first order and the list is newest first. `approval` is
+    `off` only when the file says so: a missing or broken file keeps the sign-off line.
     """
     path = root / "content" / "editorial.json"
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"featured": [], "order": []}
+        return {"featured": [], "order": [], "approval": "required"}
     pick = lambda key: [s for s in data.get(key, []) if isinstance(s, str)] if isinstance(data, dict) else []  # noqa: E731
-    return {"featured": pick("featured"), "order": pick("order")}
+    off = isinstance(data, dict) and data.get("approval") == "off"
+    return {"featured": pick("featured"), "order": pick("order"), "approval": "off" if off else "required"}
+
+
+def finish_body(body: str, editorial: dict | None = None) -> str:
+    """The body as the site shows it: no old sign-off line, and the current sign-off while approval is required."""
+    kept = [line for line in body.splitlines() if line.strip() != OLD_SIGN_OFF]
+    text = "\n".join(kept).rstrip()
+    if (editorial or {}).get("approval", "required") != "off":
+        text += f"\n\n{SIGN_OFF}"
+    return text + "\n"
+
+
+def updates_of(posts: list[dict]) -> dict[str, list[dict]]:
+    """For each slug, the posts that update it, oldest first. An `updates` slug with no post is ignored."""
+    slugs = {p["slug"] for p in posts}
+    found: dict[str, list[dict]] = {}
+    for post in sorted(posts, key=lambda p: (p["props"]["date"], p["slug"])):
+        target = str(post["props"].get("updates") or "")
+        if target in slugs and target != post["slug"]:
+            found.setdefault(target, []).append(post)
+    return found
 
 
 def featured_posts(posts: list[dict], editorial: dict | None = None) -> list[dict]:
@@ -436,8 +462,11 @@ def home_page(posts: list[dict], editorial: dict | None = None) -> str:
 </section>"""
 
 
-def post_page(post: dict) -> str:
+def post_page(post: dict, later: list[dict] | None = None) -> str:
     props = post["props"]
+    follow = "".join(
+        f'<p class="update-note"><b>Update:</b> <a href="{u["path"]}">{html.escape(u["props"]["title"])}</a>'
+        f' <span class="update-date">({nice_date(u["props"]["date"])})</span></p>\n' for u in later or [])
     tags = "".join(f'<li>{html.escape(t)}</li>' for t in props["tags"])
     sources = ""
     if props["sources"]:
@@ -457,7 +486,7 @@ def post_page(post: dict) -> str:
 <h1>{html.escape(props['title'])}</h1>
 <p class="summary">{html.escape(props['summary'])}</p>
 {'<ul class="tags">' + tags + '</ul>' if tags else ''}
-</header>
+{follow}</header>
 {hero}
 <div class="prose">
 {body_html}
@@ -538,7 +567,7 @@ def llms_txt(posts: list[dict], pages: list[dict], editorial: dict | None = None
     return "\n".join(lines) + "\n"
 
 
-def markdown_twin(title: str, props: dict | None, body: str) -> str:
+def markdown_twin(title: str, props: dict | None, body: str, later: list[dict] | None = None) -> str:
     """The raw Markdown a person or agent gets at the `.md` path: a small header, then the body."""
     head = [f"# {title}", ""]
     if props:
@@ -546,6 +575,8 @@ def markdown_twin(title: str, props: dict | None, body: str) -> str:
         if props["tags"]:
             head.append(f"- tags: {', '.join(props['tags'])}")
         head += ["", f"> {props['summary']}", ""]
+        head += [f"Update: [{u['props']['title']}]({u['md_url']})" for u in later or []]
+        head += [""] if later else []
     return "\n".join(head) + "\n" + body.strip() + "\n"
 
 
@@ -564,6 +595,9 @@ def build(root: Path = ROOT, now: datetime | None = None) -> Path:
     out.mkdir()
     posts, pages = load_posts(), load_pages()
     editorial = load_editorial(root)
+    for post in posts:
+        post["body"] = finish_body(post["body"], editorial)
+    later = updates_of(posts)
 
     write(out / "index.html", shell(SITE_TITLE, SITE_TAGLINE, "/", "/index.md", home_page(posts, editorial),
                                     ld=site_ld()))
@@ -587,9 +621,9 @@ def build(root: Path = ROOT, now: datetime | None = None) -> Path:
         props = post["props"]
         img = first_image(post)
         write(out / "posts" / post["slug"] / "index.html",
-              shell(props["title"], props["summary"], post["path"], f"/posts/{post['slug']}.md", post_page(post), "article",
+              shell(props["title"], props["summary"], post["path"], f"/posts/{post['slug']}.md", post_page(post, later.get(post["slug"])), "article",
                     image=absolute(img[0]) if img else None, ld=post_ld(post)))
-        write(out / "posts" / f"{post['slug']}.md", markdown_twin(props["title"], props, post["body"]))
+        write(out / "posts" / f"{post['slug']}.md", markdown_twin(props["title"], props, post["body"], later.get(post["slug"])))
 
     write(out / "index.json", index_json(posts, pages, built, editorial))
     write(out / "llms.txt", llms_txt(posts, pages, editorial))
