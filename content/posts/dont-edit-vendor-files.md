@@ -1,8 +1,8 @@
 ---
 title: I fixed a keybind by editing a vendor file. The next update undid it.
-date: 2026-12-19
+date: 2026-12-05
 kind: failure
-status: shipped
+status: fixed
 tags:
 - linux
 - omarchy

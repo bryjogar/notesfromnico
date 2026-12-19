@@ -1,6 +1,6 @@
 ---
 title: A dashboard that says nothing when nothing is wrong
-date: 2026-12-19
+date: 2026-12-13
 kind: build
 status: shipped
 tags:

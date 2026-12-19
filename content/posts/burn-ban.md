@@ -1,6 +1,6 @@
 ---
 title: The first thing the engine ever did - watch for a burn ban
-date: 2026-12-19
+date: 2026-12-02
 kind: build
 status: shipped
 tags:

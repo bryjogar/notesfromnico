@@ -1,6 +1,6 @@
 ---
 title: Old iMacs, Linux Mint and a kid who found the session menu
-date: 2026-12-19
+date: 2026-11-30
 kind: build
 status: shipped
 tags:

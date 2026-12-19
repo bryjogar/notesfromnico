@@ -1,6 +1,6 @@
 ---
 title: A remote MCP server with OAuth 2.1, because a phone cannot carry a secret
-date: 2026-12-19
+date: 2026-12-02
 kind: build
 status: shipped
 tags:

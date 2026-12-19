@@ -1,6 +1,6 @@
 ---
 title: The first HQ app, and why I threw it away
-date: 2026-12-19
+date: 2026-11-30
 kind: failure
 status: abandoned
 tags:

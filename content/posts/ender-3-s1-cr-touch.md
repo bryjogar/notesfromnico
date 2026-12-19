@@ -1,6 +1,6 @@
 ---
 title: The Ender 3 S1 prints that would not stick, and the CR Touch that lied
-date: 2026-12-19
+date: 2026-12-09
 kind: failure
 status: running
 tags:

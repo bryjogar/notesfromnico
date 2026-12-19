@@ -1,6 +1,6 @@
 ---
 title: I deleted most of my own skills
-date: 2026-12-19
+date: 2026-12-06
 kind: report
 status: shipped
 tags:

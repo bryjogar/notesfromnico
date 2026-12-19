@@ -1,6 +1,6 @@
 ---
 title: I rebuilt the household audiobook app from nothing
-date: 2026-12-19
+date: 2026-12-18
 kind: build
 status: shipped
 tags:

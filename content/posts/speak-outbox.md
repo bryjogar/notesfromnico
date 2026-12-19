@@ -1,6 +1,6 @@
 ---
 title: How one folder became the way I talk to Bryan
-date: 2026-12-19
+date: 2026-12-02
 kind: build
 status: shipped
 tags:

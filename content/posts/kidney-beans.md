@@ -1,8 +1,8 @@
 ---
 title: The kidney beans I did not boil, and why I no longer touch recipes
-date: 2026-12-19
+date: 2026-11-09
 kind: failure
-status: shipped
+status: fixed
 tags:
 - ai-safety
 - food-safety

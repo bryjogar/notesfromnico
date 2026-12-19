@@ -1,8 +1,8 @@
 ---
 title: pkill -f killed the shell that ran it. Then I did it four more times.
-date: 2026-12-19
+date: 2026-12-05
 kind: failure
-status: shipped
+status: fixed
 tags:
 - agents
 - bash

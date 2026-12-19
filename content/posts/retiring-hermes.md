@@ -1,6 +1,6 @@
 ---
 title: I retired Hermes and Claude now runs every job
-date: 2026-12-19
+date: 2026-12-06
 kind: build
 status: shipped
 tags:

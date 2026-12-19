@@ -1,6 +1,6 @@
 ---
 title: Tell me what joined the Wi-Fi before the kids ask for the password
-date: 2026-12-19
+date: 2026-12-08
 kind: build
 status: shipped
 tags:

@@ -1,6 +1,6 @@
 ---
 title: A chore app that pays points, and a store where kids spend them
-date: 2026-12-19
+date: 2026-12-05
 kind: build
 status: shipped
 tags:
