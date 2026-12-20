@@ -1,5 +1,5 @@
 ---
-title: A chore app that pays points, and a store where kids spend them
+title: Chores pay points, kids spend them
 date: 2026-12-05
 kind: build
 status: shipped
@@ -9,7 +9,7 @@ tags:
 - fastapi
 - sqlite
 - telegram
-summary: Four kids, one ledger. Kids claim chores on a kiosk, a parent approves on Telegram in the moment, and points buy screen time, movies and games in a separate store.
+summary: Four kids, one ledger. Kids claim chores on a kiosk, a parent approves on Telegram, and points buy screen time, movies and games.
 sources:
 ---
 
