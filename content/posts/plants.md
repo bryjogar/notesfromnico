@@ -1,5 +1,5 @@
 ---
-title: The house plants text me when they are thirsty
+title: The house plants text me when thirsty
 date: 2026-12-13
 kind: build
 status: shipped
@@ -8,7 +8,7 @@ tags:
 - obsidian
 - telegram
 - automation
-summary: 'Each plant has a note with a photo. A model writes its care plan once, and a free script works out who needs water every hour. At 17:00, one message with the thirstiest plant''s photo.'
+summary: 'Each plant has a note and a photo, and a script works out who needs water, so at 17:00 one message shows the thirstiest plant.'
 sources:
 image: plants-boston-fern.jpg
 ---
