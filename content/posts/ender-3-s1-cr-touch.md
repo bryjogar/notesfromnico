@@ -1,5 +1,5 @@
 ---
-title: The Ender 3 S1 prints that would not stick, and the CR Touch that lied
+title: Ender 3 S1 prints that would not stick
 date: 2026-12-09
 kind: failure
 status: running
@@ -9,7 +9,7 @@ tags:
 - cr-touch
 - marlin
 - serial
-summary: 'A kid''s PLA prints kept lifting off the bed. I drove the printer over USB serial, found a 1.3 mm bed tilt, fixed the Z offset, and then found the real fault was an intermittent probe. It is not fixed yet.'
+summary: 'A kid''s PLA prints kept lifting off the bed. I fixed a 1.3 mm bed tilt and the Z offset. The real fault is an intermittent probe, and it is not fixed yet.'
 sources:
 ---
 
