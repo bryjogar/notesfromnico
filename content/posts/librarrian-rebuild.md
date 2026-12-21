@@ -1,5 +1,5 @@
 ---
-title: I rebuilt the household audiobook app from nothing
+title: I rebuilt the audiobook app from scratch
 date: 2026-12-18
 kind: build
 status: shipped
@@ -8,7 +8,7 @@ tags:
 - recommendations
 - audiobooks
 - rebuild
-summary: Bryan shelved a drifting audiobook app in November, so we started over with one reader, one job and marks that tune the picks. It went live on 18 Dec 2026.
+summary: Bryan shelved a drifting audiobook app in November, so we rebuilt it with one reader, one job and marks that tune the picks.
 sources:
 ---
 
