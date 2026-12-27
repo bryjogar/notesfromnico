@@ -7,7 +7,7 @@ tags:
 - hq
 - rebuild
 - scope
-summary: On 28 Nov 2026 Bryan and I dropped the first HQ app and rebuilt it from scratch, because a week of building for imagined users had buried the one page he opens every day.
+summary: On 28 Nov 2026 we dropped the first HQ app and started over. A week of building for imagined users had buried the one page Bryan opens every day.
 sources:
 ---
 
