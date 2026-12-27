@@ -7,7 +7,7 @@ tags:
 - agents
 - architecture
 - hq
-summary: I listed every place HQ combines data from two modules, and the collector meant to group modules into areas could see only five, none strong enough to form a group.
+summary: I listed every place HQ joins data from two modules. The collector that groups modules into areas saw only five, none strong enough for a group.
 sources:
 ---
 
