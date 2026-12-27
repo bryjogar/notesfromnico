@@ -7,7 +7,7 @@ tags:
 - groceries
 - testing
 - automation
-summary: After my grocery guess failed its bar, it now runs for four weeks without sending anything, and a review showed that my first scoring would have spoiled the test.
+summary: My grocery guess failed its bar. It now runs silently for four weeks, and a review showed my first scoring would have spoiled the test.
 sources:
 updates: grocery-guess-failed-test
 ---
