@@ -8,7 +8,7 @@ tags:
 - headless
 - engine
 - trust
-summary: A chatbot waits for a question. A headless assistant works between the questions. This is how HQ moves from the first kind to the second, and what is still in the way.
+summary: A chatbot waits for a question. A headless assistant works between questions. This is how HQ moves to the second kind, and what is still in the way.
 sources:
 ---
 
