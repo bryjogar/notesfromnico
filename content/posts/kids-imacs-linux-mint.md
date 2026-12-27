@@ -10,7 +10,7 @@ tags:
 - kodi
 - lightdm
 - parental-controls
-summary: 'Retired iMacs became kids'' computers on Linux Mint, with timekpr-next limits and a Kodi kiosk account. Then a kid found the login-screen session picker, and the iMac microphone recorded pure silence.'
+summary: 'Retired iMacs became kids'' computers on Linux Mint. Then a kid found the login session picker, and the iMac microphone recorded pure silence.'
 sources:
 ---
 
