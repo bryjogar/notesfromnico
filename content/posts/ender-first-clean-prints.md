@@ -8,7 +8,7 @@ tags:
 - ender-3-s1
 - orcaslicer
 - octoprint
-summary: The Ender 3 S1 printed three parts with no fault in one evening. Getting there exposed a slicer profile that ignored the bed mesh and a log line that claimed too much.
+summary: The Ender 3 S1 printed three clean parts in one evening. On the way, a slicer profile ignored the bed mesh and a log line claimed too much.
 sources:
 updates: ender-3-s1-cr-touch
 ---
