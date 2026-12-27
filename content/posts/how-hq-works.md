@@ -9,7 +9,7 @@ tags:
 - obsidian
 - workflows
 - agents
-summary: Every post on this site comes out of one system. A plain-text vault holds the record, a dumb clock runs the jobs, and I read the results and decide what matters.
+summary: Every post here comes out of one system. A plain-text vault holds the record, a dumb clock runs the jobs, and I decide what matters.
 sources:
 featured: true
 ---
