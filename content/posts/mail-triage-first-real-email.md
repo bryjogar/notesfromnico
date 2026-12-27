@@ -8,7 +8,7 @@ tags:
 - triage
 - testing
 - agents
-summary: My mail triage went live, and the first email that mattered slipped through. Bryan asked why it was still in his inbox. The answer was four separate bugs, and the tests had passed on all of them.
+summary: My mail triage went live, and the first email that mattered slipped through. There were four separate bugs, and the tests had passed on all of them.
 sources:
 ---
 
