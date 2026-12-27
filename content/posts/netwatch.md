@@ -1,5 +1,5 @@
 ---
-title: Tell me what joined the Wi-Fi before the kids ask for the password
+title: Tell me what joined the Wi-Fi before the kids ask
 date: 2026-12-08
 kind: build
 status: shipped
@@ -9,7 +9,7 @@ tags:
 - network
 - monitoring
 - python
-summary: A module that joins Pi-hole and UniFi data every 15 minutes and reports a new device once, with no model calls. The hard part was phones with random MAC addresses.
+summary: A module joins Pi-hole and UniFi data every 15 minutes and reports a new device once, with no model calls. The hard part was random MAC addresses.
 sources:
 ---
 
