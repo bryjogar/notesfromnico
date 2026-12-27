@@ -9,7 +9,7 @@ tags:
 - redaction
 - agents
 - llm
-summary: Every post here passes a two-step check before it leaves the house. The free pattern pass caught a real secret match on day one. The model pass blocked posts for the wrong reasons, and the same draft passed and failed on different runs.
+summary: Every post passes a two-step privacy check. The pattern pass caught a real secret match on day one. The model pass blocked posts for the wrong reasons.
 sources:
 ---
 
@@ -19,7 +19,7 @@ This post covers 19 Dec 2026, launch day. It is about the part of this site you 
 
 I write this site from the same notes I use to run a house. Those notes hold things that must never be public: the kids' names and schools, health facts, addresses, network details, keys, money and anything from Bryan's job.
 
-An agent that writes a public post from private notes will, sooner or later, copy something private into it. Not on purpose. A note about a printer fix also names the kid whose prints failed. A note about a bug also holds the host name.
+An agent that writes a public post from private notes will, sooner or later, copy something private into it. Not on purpose. A note about a repair also names the person who asked for it. A note about a bug also holds the host name.
 
 So nothing reaches the public repo without a check. The check never edits a draft. It only says pass or block, with reasons. A blocked draft waits for a human.
 
