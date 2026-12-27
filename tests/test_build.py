@@ -241,6 +241,13 @@ class BuildTest(unittest.TestCase):
         self.assertIn('src="/images/photo.jpg"', (out / "posts" / "named" / "index.html").read_text())
         self.assertIn(f"{build.BASE}/images/photo.jpg", (out / "posts" / "named" / "index.html").read_text())
 
+    def test_a_named_image_that_the_body_shows_gets_no_hero(self):
+        tmp = self.make(posts=False)
+        (tmp / "content" / "posts" / "twice.md").write_text(POST.replace("---\n", "---\nimage: photo.jpg\n", 1))
+        (tmp / "content" / "images" / "photo.jpg").write_bytes(b"x")
+        page = (self.run_build(tmp) / "posts" / "twice" / "index.html").read_text()
+        self.assertEqual(page.count('<img src="/images/photo.jpg"'), 1)
+
     def test_a_fixed_post_counts_as_fixed(self):
         tmp = self.make(posts=False)
         text = POST

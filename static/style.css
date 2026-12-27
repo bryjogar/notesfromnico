@@ -189,7 +189,8 @@ th { border-bottom: 2px solid var(--ink); }
     grid-template-columns: minmax(0, 1fr); column-gap: 0;
   }
   .lede > *, .tally-line > *, .prose > *, .sources > *, .twin > *, .empty > *, .post > .hero > *,
-  .post > header > *, .entry-text, .entry .thumb, .spot-text, .spot-img, .meta, .spotlight > h2 { grid-column: 1; grid-row: auto; }
+  .post > header > *, .post > header > :not(.meta), .tally-line > ul, .entry-text, .entry .thumb, .spot-text, .spot-img, .meta, .spotlight > h2 { grid-column: 1; grid-row: auto; }
+  .post > header > .meta { grid-row: auto; padding-top: 0; }
   .meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; text-align: left; }
   .tally-line > p, .spotlight > h2 { text-align: left; }
   .entry, .spot { padding-left: 0.9rem; border-left: 2px solid var(--margin-red); }

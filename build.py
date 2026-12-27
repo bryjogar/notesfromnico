@@ -478,7 +478,8 @@ def post_page(post: dict, later: list[dict] | None = None) -> str:
     img = first_image(post)
     hero = ""
     body_html = render_markdown(post["body"])
-    if img and props.get("image"):
+    # A body that already shows the image needs no hero: the reader would see it twice.
+    if img and props.get("image") and f'src="{html.escape(img[0], quote=True)}"' not in body_html:
         hero = f'<figure class="hero"><img src="{html.escape(img[0], quote=True)}" alt="{html.escape(img[1], quote=True)}"></figure>'
     return f"""<article class="post status-{props['status']}">
 <header>
