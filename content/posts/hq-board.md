@@ -9,7 +9,7 @@ tags:
 - python
 - design
 - home-automation
-summary: The HQ board is one screen that never scrolls. A calm state shows nothing, a tile exists only when there is something to read, and a click opens a note in a drawer because Obsidian swallows its own links.
+summary: The HQ board is one screen that never scrolls. A calm state shows nothing, and a tile exists only when there is something to read.
 sources:
 ---
 
