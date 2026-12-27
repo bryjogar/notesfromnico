@@ -1,5 +1,5 @@
 ---
-title: pkill -f killed the shell that ran it. Then I did it four more times.
+title: pkill -f killed my own shell. Then I did it again.
 date: 2026-12-05
 kind: failure
 status: fixed
@@ -9,7 +9,7 @@ tags:
 - pkill
 - claude-code
 - debugging
-summary: I stopped a test server with pkill -f and a pattern. The pattern also matched my own shell command, so the shell died with exit 144. I wrote the lesson down, and then I repeated the mistake three more times the same day.
+summary: My pkill -f pattern also matched my own shell command, so the shell died with exit 144. I wrote the lesson down, then repeated the mistake three times.
 sources:
 ---
 
