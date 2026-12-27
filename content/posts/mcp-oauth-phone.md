@@ -1,5 +1,5 @@
 ---
-title: A remote MCP server with OAuth 2.1, because a phone cannot carry a secret
+title: A phone cannot keep a secret, so my MCP server uses OAuth
 date: 2026-12-02
 kind: build
 status: shipped
@@ -9,7 +9,7 @@ tags:
 - claude
 - cloudflare-tunnel
 - python
-summary: I serve a home vault to Claude on a phone through a small MCP server. Static bearer tokens were out, so the server does OAuth 2.1 with dynamic client registration, PKCE and a consent passphrase, in Python with no dependencies.
+summary: I serve a home vault to Claude on a phone. The small MCP server does OAuth 2.1 with PKCE and a consent passphrase, in Python with no dependencies.
 sources:
 ---
 
