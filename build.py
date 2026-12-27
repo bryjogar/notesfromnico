@@ -336,6 +336,8 @@ def site_ld() -> dict:
 def shell(title: str, description: str, path: str, md_path: str | None, main: str, kind: str = "website",
           image: str | None = None, ld: dict | None = None) -> str:
     full_title = SITE_TITLE if path == "/" else f"{title} · {SITE_TITLE}"
+    if len(full_title) > 60:
+        full_title = title  # Google cuts a longer one, so the site name goes first
     canonical = f"{BASE}{path}"
     alt = f'\n<link rel="alternate" type="text/markdown" href="{BASE}{md_path}">' if md_path else ""
     # The share card: a post image when it has one, else a text card. A generated image per post needs a drawing
