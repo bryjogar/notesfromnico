@@ -9,7 +9,7 @@ tags:
 - texas
 - automation
 - python
-summary: 'The first HQ module reads the state forest service''s burn ban list every six hours. It speaks once when a ban starts, never when it stays on, and never reads a failed fetch as "ban lifted".'
+summary: 'My first HQ module reads the burn ban list every six hours. It speaks once when a ban starts and never reads a failed fetch as "ban lifted".'
 sources:
 ---
 
