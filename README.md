@@ -56,7 +56,7 @@ editorial note in the vault, and sets `featured: true` on the posts in its list.
 Each page has a meta description (from `summary`), a canonical URL, Open Graph and Twitter card tags, and JSON-LD:
 `BlogPosting` for a post and `WebSite` for the home page. `robots.txt` names the sitemap and allows AI crawlers.
 
-The share image is the first image of the post. A post with no image gets the text card (`twitter:card: summary`).
+The share image is the first image of the post. A post with no image, and each other page, gets the site card `static/card.png`.
 A generated image for each post is not built: it needs a drawing library for text and fonts (Pillow or similar), and this
 site keeps no dependencies. Add one only when a post-by-post image earns its cost.
 

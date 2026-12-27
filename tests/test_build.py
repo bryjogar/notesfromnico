@@ -273,12 +273,12 @@ class BuildTest(unittest.TestCase):
         self.assertIn('class="status-fixed"', home)
         self.assertIn("status-fixed", home)
 
-    def test_a_post_without_any_image_gets_the_text_card(self):
+    def test_a_post_without_any_image_gets_the_site_card(self):
         tmp = self.make(posts=False)
         (tmp / "content" / "posts" / "plain.md").write_text(POST.replace("\n![A photo](/images/photo.jpg)\n", ""))
         page = (self.run_build(tmp) / "posts" / "plain" / "index.html").read_text()
-        self.assertIn('<meta name="twitter:card" content="summary">', page)
-        self.assertNotIn("og:image", page)
+        self.assertIn('<meta name="twitter:card" content="summary_large_image">', page)
+        self.assertIn(f'<meta property="og:image" content="{build.BASE}/card.png">', page)
 
     def ld_blocks(self, page: str) -> list[dict]:
         found = []

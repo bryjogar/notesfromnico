@@ -340,9 +340,10 @@ def shell(title: str, description: str, path: str, md_path: str | None, main: st
         full_title = title  # Google cuts a longer one, so the site name goes first
     canonical = f"{BASE}{path}"
     alt = f'\n<link rel="alternate" type="text/markdown" href="{BASE}{md_path}">' if md_path else ""
-    # The share card: a post image when it has one, else a text card. A generated image per post needs a drawing
+    # The share card: a post image when it has one, else the site card. A generated image per post needs a drawing
     # library, and the site has none (see the README).
-    card = "summary_large_image" if image else "summary"
+    image = image or f"{BASE}/card.png"  # a post with no picture shares the site card
+    card = "summary_large_image"
     picture = f'\n<meta property="og:image" content="{html.escape(image, quote=True)}">' if image else ""
     twitter_picture = f'\n<meta name="twitter:image" content="{html.escape(image, quote=True)}">' if image else ""
     data = f"\n{json_ld(ld)}" if ld else ""
