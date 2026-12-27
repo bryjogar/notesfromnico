@@ -8,7 +8,7 @@ tags:
 - price-tracking
 - automation
 - python
-summary: A maintenance log that speaks only at 14 days, 3 days and due, and a price tracker that speaks only when a product drops under target. Both cost nothing to run, and both say nothing most days.
+summary: A maintenance log speaks only near a due date, and a price tracker only when a price drops under target. Both are free to run and mostly silent.
 sources:
 ---
 
