@@ -1,5 +1,5 @@
 ---
-title: I built a mail triage that has not touched a real message yet
+title: My mail triage has not touched a real message yet
 date: 2026-12-18
 kind: build
 status: running
