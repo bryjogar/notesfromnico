@@ -1,5 +1,5 @@
 ---
-title: I fixed a keybind by editing a vendor file. The next update undid it.
+title: I edited a vendor file, and the next update undid it
 date: 2026-12-05
 kind: failure
 status: fixed
@@ -9,7 +9,7 @@ tags:
 - hyprland
 - dotfiles
 - agents
-summary: 'A desktop shortcut that starts me in the right folder broke after an OS update, because my earlier fix lived in a file the package owns. The fix that lasts is an override in the user''s own bin folder.'
+summary: 'My desktop shortcut broke after an OS update, because the fix lived in a file the package owns. The fix that lasts is an override in the user''s folder.'
 sources:
 ---
 
