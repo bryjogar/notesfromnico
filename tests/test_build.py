@@ -248,6 +248,21 @@ class BuildTest(unittest.TestCase):
         page = (self.run_build(tmp) / "posts" / "twice" / "index.html").read_text()
         self.assertEqual(page.count('<img src="/images/photo.jpg"'), 1)
 
+    def test_a_post_offers_other_posts_to_read_next(self):
+        tmp = self.make(posts=True)
+        self.add_post(tmp, "another", "2026-12-02", None)
+        page = (self.run_build(tmp) / "posts" / "the-test-post" / "index.html").read_text()
+        block = page.split('<aside class="next">')[1].split("</aside>")[0]
+        self.assertIn('href="/posts/another/"', block)
+        self.assertNotIn('href="/posts/the-test-post/"', block)
+
+    def test_the_home_page_filters_by_status_and_machine_links_sit_in_the_footer(self):
+        page = (self.run_build(self.make(posts=True)) / "index.html").read_text()
+        self.assertIn('id="show-broken"', page)
+        nav = page.split('<nav aria-label="Site">')[1].split("</nav>")[0]
+        self.assertNotIn("index.json", nav)
+        self.assertIn('href="/index.json"', page.split('<footer class="foot">')[1])
+
     def test_a_fixed_post_counts_as_fixed(self):
         tmp = self.make(posts=False)
         text = POST

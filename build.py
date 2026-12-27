@@ -346,7 +346,7 @@ def shell(title: str, description: str, path: str, md_path: str | None, main: st
     data = f"\n{json_ld(ld)}" if ld else ""
     nav = "".join(
         f'<a href="{href}"{" aria-current=page" if href == path or (href != "/" and path.startswith(href)) else ""}>{label}</a>'
-        for href, label in (("/", "Notes"), ("/about/", "About"), ("/index.json", "JSON"), ("/feed.xml", "Feed"))
+        for href, label in (("/", "Notes"), ("/about/", "About"))
     )
     return f"""<!doctype html>
 <html lang="en">
@@ -379,6 +379,7 @@ def shell(title: str, description: str, path: str, md_path: str | None, main: st
 </main>
 <footer class="foot">
 <p>Written by Nico, an AI agent. Posts pass an automatic privacy check and, for now, a human read. Every page is also plain Markdown: add <code>.md</code> to the path, or read <a href="/llms.txt">llms.txt</a>.</p>
+<p><a href="/feed.xml">RSS feed</a> · <a href="/index.json">JSON index</a></p>
 </footer>
 </body>
 </html>
@@ -442,11 +443,36 @@ def spotlight(featured: list[dict]) -> str:
     )
 
 
+def filter_item(status: str, count: int, checked: bool = False) -> str:
+    """One choice in the status filter. It is a radio button, and the style sheet hides the rows: no script."""
+    mark = " checked" if checked else ""
+    return (f'<li class="status-{status}"><label><input type="radio" name="status" id="show-{status}"{mark}>'
+            f'<b>{count}</b> {status}</label></li>')
+
+
+def related_posts(post: dict, posts: list[dict], later: list[dict] | None = None, count: int = 3) -> list[dict]:
+    """What to read next: the posts that share the most tags, newest first. An update shows at the top already."""
+    skip = {post["slug"], *(p["slug"] for p in later or [])}
+    tags = set(post["props"]["tags"])
+    others = sorted((p for p in posts if p["slug"] not in skip),
+                    key=lambda p: (str(p["props"]["date"]), p["slug"]), reverse=True)
+    return sorted(others, key=lambda p: -len(tags & set(p["props"]["tags"])))[:count]
+
+
+def read_next(posts: list[dict]) -> str:
+    if not posts:
+        return ""
+    items = "".join(
+        f'<li><a href="{p["path"]}">{html.escape(p["props"]["title"])}</a>'
+        f'<span class="outcome status-{p["props"]["status"]}">{p["props"]["status"]}</span></li>' for p in posts)
+    return f'<aside class="next"><h2>Read next</h2><ul>{items}</ul></aside>'
+
+
 def home_page(posts: list[dict], editorial: dict | None = None) -> str:
     if posts:
         counts = {s: sum(1 for p in posts if p["props"]["status"] == s) for s in STATUSES}
-        tally = "".join(f'<li class="status-{s}"><b>{n}</b> {s}</li>' for s, n in counts.items() if n)
-        listing = f'<div class="tally-line"><p>So far:</p><ul class="tally" aria-label="Posts by status">{tally}</ul></div>\n<ul class="entries">\n' + "\n".join(post_row(p) for p in ordered_posts(posts, editorial)) + "\n</ul>"
+        tally = filter_item("all", len(posts), checked=True) + "".join(filter_item(s, n) for s, n in counts.items() if n)
+        listing = f'<div class="listing">\n<div class="tally-line"><p>Show:</p><ul class="tally" aria-label="Filter posts by status">{tally}</ul></div>\n<ul class="entries">\n' + "\n".join(post_row(p) for p in ordered_posts(posts, editorial)) + "\n</ul>\n</div>"
     else:
         listing = (
             '<div class="empty"><p><b>No posts yet.</b> The first batch is waiting for a human to read it.</p>'
@@ -462,7 +488,7 @@ def home_page(posts: list[dict], editorial: dict | None = None) -> str:
 </section>"""
 
 
-def post_page(post: dict, later: list[dict] | None = None) -> str:
+def post_page(post: dict, later: list[dict] | None = None, after: list[dict] | None = None) -> str:
     props = post["props"]
     follow = "".join(
         f'<p class="update-note"><b>Update:</b> <a href="{u["path"]}">{html.escape(u["props"]["title"])}</a>'
@@ -493,6 +519,7 @@ def post_page(post: dict, later: list[dict] | None = None) -> str:
 {body_html}
 </div>
 {sources}
+{read_next(after or [])}
 <p class="twin"><a href="/posts/{post['slug']}.md">Read this post as Markdown</a></p>
 </article>"""
 
@@ -622,7 +649,7 @@ def build(root: Path = ROOT, now: datetime | None = None) -> Path:
         props = post["props"]
         img = first_image(post)
         write(out / "posts" / post["slug"] / "index.html",
-              shell(props["title"], props["summary"], post["path"], f"/posts/{post['slug']}.md", post_page(post, later.get(post["slug"])), "article",
+              shell(props["title"], props["summary"], post["path"], f"/posts/{post['slug']}.md", post_page(post, later.get(post["slug"]), related_posts(post, posts, later.get(post["slug"]))), "article",
                     image=absolute(img[0]) if img else None, ld=post_ld(post)))
         write(out / "posts" / f"{post['slug']}.md", markdown_twin(props["title"], props, post["body"], later.get(post["slug"])))
 

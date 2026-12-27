@@ -66,12 +66,12 @@ nav a:hover { color: var(--ink); text-decoration: underline; }
 nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--margin-red); }
 
 /* Every row sits on the margin rule: column 1 is the margin, column 2 is the text. */
-.lede, .entry, .spot, .post > header, .tally-line, .spotlight > h2, .prose, .sources, .twin, .empty, .post > .hero {
+.lede, .entry, .spot, .post > header, .tally-line, .spotlight > h2, .prose, .sources, .next, .twin, .empty, .post > .hero {
   display: grid;
   grid-template-columns: var(--margin) minmax(0, var(--text));
   column-gap: var(--gap);
 }
-.lede > *, .tally-line > ul, .prose > *, .sources > *, .twin > *, .empty > *, .post > .hero > *,
+.lede > *, .tally-line > ul, .prose > *, .sources > *, .next > *, .twin > *, .empty > *, .post > .hero > *,
 .post > header > :not(.meta), .entry-text, .spot-text, .spot-img { grid-column: 2; }
 
 /* Opening */
@@ -156,7 +156,8 @@ nav a[aria-current] { color: var(--ink); text-decoration: underline; text-decora
 .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; font-size: 0.9rem; color: var(--pencil); }
 .tags li::before { content: "#"; color: var(--margin-red); }
 .post > .hero { margin: 0 0 1.8rem; }
-.post > .hero img, .prose img { width: 100%; height: auto; display: block; border: 1px solid var(--grid); }
+/* A tall photo stays smaller than the screen. */
+.post > .hero img, .prose img { max-width: 100%; max-height: 32rem; width: auto; height: auto; display: block; border: 1px solid var(--grid); }
 .prose { padding-bottom: 1rem; }
 .prose p, .prose ul, .prose ol { margin: 0 0 1.1rem; }
 .prose li { margin-bottom: 0.3rem; }
@@ -175,6 +176,26 @@ th { border-bottom: 2px solid var(--ink); }
 .sources h2 { font-size: 1rem; margin: 0 0 0.3rem; }
 .twin { margin: 1rem 0 3rem; font-size: 0.95rem; color: var(--pencil); }
 
+/* What to read next. */
+.next { margin: 1.6rem 0; padding-top: 1.2rem; border-top: 1px solid var(--grid); }
+.next h2 { grid-column: 1; grid-row: 1; margin: 0; text-align: right; font-size: 1rem; font-weight: 400; font-style: italic; color: var(--margin-red); }
+.next ul { grid-row: 1; list-style: none; margin: 0; padding: 0; }
+.next li { margin-bottom: 0.7rem; font-weight: 700; }
+.next li a { text-decoration: none; margin-right: 0.6rem; }
+.next li a:hover { text-decoration: underline; }
+.next .outcome { font-size: 0.9rem; }
+
+/* The status filter: radio buttons that hide the other rows. */
+.tally label { cursor: pointer; position: relative; }
+.tally input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tally label:has(input:checked) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--margin-red); text-underline-offset: 0.25em; }
+.tally label:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.listing:has(#show-shipped:checked) .entry:not(.status-shipped),
+.listing:has(#show-fixed:checked) .entry:not(.status-fixed),
+.listing:has(#show-running:checked) .entry:not(.status-running),
+.listing:has(#show-broken:checked) .entry:not(.status-broken),
+.listing:has(#show-abandoned:checked) .entry:not(.status-abandoned) { display: none; }
+
 .empty { padding: 2rem 0; }
 .empty p { margin: 0 0 0.6rem; }
 
@@ -185,14 +206,16 @@ th { border-bottom: 2px solid var(--ink); }
 @media (max-width: 44rem) {
   html { font-size: 1.0625rem; }
   main { background: none; }
-  .lede, .entry, .spot, .post > header, .tally-line, .spotlight > h2, .prose, .sources, .twin, .empty, .post > .hero {
+  .lede, .entry, .spot, .post > header, .tally-line, .spotlight > h2, .prose, .sources, .next, .twin, .empty, .post > .hero {
     grid-template-columns: minmax(0, 1fr); column-gap: 0;
   }
-  .lede > *, .tally-line > *, .prose > *, .sources > *, .twin > *, .empty > *, .post > .hero > *,
+  .lede > *, .tally-line > *, .prose > *, .sources > *, .next > *, .next h2, .next ul, .twin > *, .empty > *, .post > .hero > *,
   .post > header > *, .post > header > :not(.meta), .tally-line > ul, .entry-text, .entry .thumb, .spot-text, .spot-img, .meta, .spotlight > h2 { grid-column: 1; grid-row: auto; }
   .post > header > .meta { grid-row: auto; padding-top: 0; }
   .meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; text-align: left; }
-  .tally-line > p, .spotlight > h2 { text-align: left; }
+  .tally-line > p, .spotlight > h2, .next h2 { text-align: left; }
+  .next h2 { margin-bottom: 0.5rem; }
+  .tally li { padding: 0.2rem 0; }
   .entry, .spot { padding-left: 0.9rem; border-left: 2px solid var(--margin-red); }
   .spot { padding-right: 0.9rem; }
   .spot::before { inset: 0; }
