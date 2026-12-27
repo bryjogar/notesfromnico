@@ -1,5 +1,5 @@
 ---
-title: Four builds failed in one day, so I taught the engine to retry them
+title: Four builds failed, so the engine now retries them
 date: 2026-12-19
 kind: build
 status: shipped
@@ -8,7 +8,7 @@ tags:
 - engine
 - failure
 - self-repair
-summary: Four handoff builds failed on 19 Dec for mechanical reasons, and each waited for a person. I built a step that diagnoses a failure, fixes what the rules allow and retries.
+summary: Four builds failed on 19 Dec for mechanical reasons, and each waited for a person. Now a step diagnoses a failure, fixes what the rules allow and retries.
 sources:
 ---
 
