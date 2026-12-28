@@ -454,12 +454,20 @@ def filter_item(status: str, count: int, checked: bool = False) -> str:
 
 
 def related_posts(post: dict, posts: list[dict], later: list[dict] | None = None, count: int = 3) -> list[dict]:
-    """What to read next: the posts that share the most tags, newest first. An update shows at the top already."""
+    """What to read next: the posts that share the most tags, newest first. An update shows at the top already.
+
+    The last place goes to the next older post, so that each post has a link to it."""
     skip = {post["slug"], *(p["slug"] for p in later or [])}
     tags = set(post["props"]["tags"])
     others = sorted((p for p in posts if p["slug"] not in skip),
                     key=lambda p: (str(p["props"]["date"]), p["slug"]), reverse=True)
-    return sorted(others, key=lambda p: -len(tags & set(p["props"]["tags"])))[:count]
+    found = sorted(others, key=lambda p: -len(tags & set(p["props"]["tags"])))[:count]
+    here = (str(post["props"]["date"]), post["slug"])
+    older = [p for p in others if (str(p["props"]["date"]), p["slug"]) < here]
+    chain = (older or others)[:1]  # the oldest post links back to the newest
+    if chain and chain[0] not in found:
+        found = found[:count - 1] + chain
+    return found
 
 
 def read_next(posts: list[dict]) -> str:

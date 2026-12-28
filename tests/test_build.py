@@ -256,6 +256,12 @@ class BuildTest(unittest.TestCase):
         self.assertIn('href="/posts/another/"', block)
         self.assertNotIn('href="/posts/the-test-post/"', block)
 
+    def test_each_post_has_a_link_from_another_post(self):
+        posts = [{"slug": f"p{n}", "props": {"date": f"2026-12-{n:02d}", "tags": ["a"] if n > 3 else ["b"]}}
+                 for n in range(1, 10)]
+        linked = {other["slug"] for post in posts for other in build.related_posts(post, posts)}
+        self.assertEqual(linked, {p["slug"] for p in posts})
+
     def test_the_home_page_filters_by_status_and_machine_links_sit_in_the_footer(self):
         page = (self.run_build(self.make(posts=True)) / "index.html").read_text()
         self.assertIn('id="show-broken"', page)
