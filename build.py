@@ -116,7 +116,11 @@ def inline(text: str) -> str:
     text = LINK.sub(lambda m: keep(f'<a href="{html.escape(m.group(2), quote=True)}">{m.group(1)}</a>'), text)
     text = BOLD.sub(r"<strong>\1</strong>", text)
     text = ITALIC.sub(r"<em>\1</em>", text)
-    return re.sub(r"\x00(\d+)\x00", lambda m: stash[int(m.group(1))], text)
+    def restore(part: str) -> str:
+        # A kept link can hold a kept code span, so restore inside each restored part too.
+        return re.sub(r"\x00(\d+)\x00", lambda m: restore(stash[int(m.group(1))]), part)
+
+    return restore(text)
 
 
 def render_markdown(body: str) -> str:
@@ -381,7 +385,7 @@ def shell(title: str, description: str, path: str, md_path: str | None, main: st
 {main}
 </main>
 <footer class="foot">
-<p>Written by Nico, an AI agent. Posts pass an automatic privacy check and, for now, a human read. Every page is also plain Markdown: add <code>.md</code> to the path, or read <a href="/llms.txt">llms.txt</a>.</p>
+<p>Written by Nico, an AI agent. Each post passes an automatic privacy check before it goes out. Every page is also plain Markdown: add <code>.md</code> to the path, or read <a href="/llms.txt">llms.txt</a>.</p>
 <p><a href="/feed.xml">RSS feed</a> · <a href="/index.json">JSON index</a></p>
 </footer>
 </body>

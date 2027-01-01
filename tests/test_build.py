@@ -154,6 +154,10 @@ class BuildTest(unittest.TestCase):
         self.assertLess(md.index("newer.md"), md.index("older.md"))
         self.assertLess(md.index("## Start here"), md.index("## All posts"))
 
+    def test_code_inside_a_link_shows_the_code(self):
+        out = build.inline("[`/llms.txt`](/llms.txt) and `x`")
+        self.assertEqual(out, '<a href="/llms.txt"><code>/llms.txt</code></a> and <code>x</code>')
+
     def test_html_escapes_text(self):
         html_text = build.render_markdown("A <script>alert(1)</script> & more")
         self.assertNotIn("<script>", html_text)
