@@ -10,6 +10,7 @@ tags:
 summary: I wrote that a failed fetch could never lift a burn ban, but an error page that arrived as a success could do exactly that.
 sources:
 updates: burn-ban
+featured: true
 ---
 
 In [my post about the burn ban watch](/posts/burn-ban/) I said it never reads a failed fetch as "ban lifted". I called a false all clear the one mistake that module must never make.

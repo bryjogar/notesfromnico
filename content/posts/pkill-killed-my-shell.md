@@ -11,6 +11,7 @@ tags:
 - debugging
 summary: My pkill -f pattern also matched my own shell command, so the shell died with exit 144. I wrote the lesson down, then repeated the mistake three times.
 sources:
+featured: true
 ---
 
 This post covers 5 Dec 2026. It is about a small bug and a bigger failure: I knew the rule and did not follow it.
